@@ -7,6 +7,7 @@ import java.util.Scanner;
 
 public class StatTableTracker {
 
+
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
@@ -19,28 +20,36 @@ public class StatTableTracker {
 
         StatTable table = new StatTable(categoryNames, includeNames);
 
-        System.out.println();
-        System.out.println("Enter each record as: " + table.columnList());
-        System.out.println("Type done when you're finished.");
+        boolean running = true;
+        while (running) {
+            System.out.println();
+            System.out.println("1) Add record");
+            System.out.println("2) View table");
+            System.out.println("3) Exit");
+            System.out.print("Choose an option: ");
+            String choice = scanner.nextLine().trim();
 
-        while (true) {
-            System.out.print("> ");
-            String line = scanner.nextLine().trim();
-            if (line.equalsIgnoreCase("done")) {
-                break;
-            }
-
-            try {
-                table.addRecord(table.parseRecord(line));
-                System.out.println("Added.");
-            } catch (IllegalArgumentException e) {
-                System.out.println(e.getMessage());
+            switch (choice) {
+                case "1":
+                    askForRecord(scanner, table);
+                    break;
+                case "2":
+                    System.out.println();
+                    System.out.println(table.formatTable());
+                    break;
+                case "3":
+                    running = false;
+                    break;
+                default:
+                    System.out.println("Please pick 1, 2, or 3.");
             }
         }
 
-        System.out.println("You added " + table.getRecords().size() + " records.");
         scanner.close();
     }
+
+
+
 
     // keeps asking until the user enters a whole number that's 1 or more
     
@@ -95,6 +104,20 @@ public class StatTableTracker {
                 return names;
             }
             System.out.println("You typed " + names.length + " names but need " + numCategories + ".");
+        }
+    }
+
+    // asks for a record and adds it or returns an error. 
+    private static void askForRecord(Scanner scanner, StatTable table) {
+        System.out.println("Enter the record as: " + table.columnList());
+        System.out.print("> ");
+        String line = scanner.nextLine().trim();
+
+        try {
+            table.addRecord(table.parseRecord(line));
+            System.out.println("Added.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
     }
 }
