@@ -19,12 +19,26 @@ public class StatTableTracker {
 
         StatTable table = new StatTable(categoryNames, includeNames);
 
-        if (table.hasNames()) {
-            System.out.println("Columns: Name, " + String.join(", ", table.getCategories()));
-        } else {
-            System.out.println("Columns: " + String.join(", ", table.getCategories()));
+        System.out.println();
+        System.out.println("Enter each record as: " + table.columnList());
+        System.out.println("Type done when you're finished.");
+
+        while (true) {
+            System.out.print("> ");
+            String line = scanner.nextLine().trim();
+            if (line.equalsIgnoreCase("done")) {
+                break;
+            }
+
+            try {
+                table.addRecord(table.parseRecord(line));
+                System.out.println("Added.");
+            } catch (IllegalArgumentException e) {
+                System.out.println(e.getMessage());
+            }
         }
 
+        System.out.println("You added " + table.getRecords().size() + " records.");
         scanner.close();
     }
 
