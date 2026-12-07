@@ -1,31 +1,46 @@
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Scanner;
-/**
- * Stat Table Tracker: a terminal app for building tables of stats
- * with custom categories and an optional name column.
- */
 
+/**
+* Stat Table Tracker: a terminal app for building tables of stats
+* with custom categories and an optional name column.
+*/
 
 public class StatTableTracker {
 
-
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        Path saveFile = Path.of("stats.txt");
 
         System.out.println("This is Faris's Stat Tracker");
-        System.out.println("Build a table with your own categories, add records, and keep your stats organized");
+        System.out.println("Build a table with your own categories, add records, and keep your stats organized.");
 
-        int numCategories = askForNumber(scanner, "How many categories do you want to track? ");
-        boolean includeNames = askYesNo(scanner, "Include a name column? (y/n): ");
-        String[] categoryNames = askForCategoryNames(scanner, numCategories);
+        StatTable table = null;
 
-        StatTable table = new StatTable(categoryNames, includeNames);
+        if (Files.exists(saveFile) && askYesNo(scanner, "Found a saved table. Load it? (y/n): ")) {
+            try {
+                table = TableStorage.load(saveFile);
+                System.out.println("Loaded " + table.getRecords().size() + " records.");
+            } catch (IOException | IllegalArgumentException e) {
+                System.out.println("Couldn't load the save file: " + e.getMessage());
+                System.out.println("Starting a new table instead.");
+            }
+        }
+
+        // either there was no save, the user said no, or loading failed
+        if (table == null) {
+            table = createNewTable(scanner);
+        }
 
         boolean running = true;
         while (running) {
             System.out.println();
             System.out.println("1) Add record");
             System.out.println("2) View table");
-            System.out.println("3) Exit");
+            System.out.println("3) Save table");
+            System.out.println("4) Exit");
             System.out.print("Choose an option: ");
             String choice = scanner.nextLine().trim();
 
@@ -38,21 +53,38 @@ public class StatTableTracker {
                     System.out.println(table.formatTable());
                     break;
                 case "3":
+                    saveTable(table, saveFile);
+                    break;
+                case "4":
                     running = false;
                     break;
                 default:
-                    System.out.println("Please pick 1, 2, or 3.");
+                    System.out.println("Please pick 1, 2, 3, or 4.");
             }
         }
 
+        System.out.println("Goodbye!");
         scanner.close();
     }
 
+    // runs the setup questions and builds an empty table from the answers
+    private static StatTable createNewTable(Scanner scanner) {
+        int numCategories = askForNumber(scanner, "How many categories do you want to track? ");
+        boolean includeNames = askYesNo(scanner, "Include a name column? (y/n): ");
+        String[] categoryNames = askForCategoryNames(scanner, numCategories);
+        return new StatTable(categoryNames, includeNames);
+    }
 
-
+    private static void saveTable(StatTable table, Path saveFile) {
+        try {
+            TableStorage.save(table, saveFile);
+            System.out.println("Saved " + table.getRecords().size() + " records to " + saveFile + ".");
+        } catch (IOException e) {
+            System.out.println("Couldn't save: " + e.getMessage());
+        }
+    }
 
     // keeps asking until the user enters a whole number that's 1 or more
-    
     private static int askForNumber(Scanner scanner, String question) {
         while (true) {
             System.out.print(question);
@@ -86,6 +118,7 @@ public class StatTableTracker {
             System.out.println("Please type y or n.");
         }
     }
+
     // keeps asking until the number of names typed matches numCategories
     private static String[] askForCategoryNames(Scanner scanner, int numCategories) {
         while (true) {
@@ -107,7 +140,7 @@ public class StatTableTracker {
         }
     }
 
-    // asks for a record and adds it or returns an error. 
+    // asks for a record and adds it or returns an error.
     private static void askForRecord(Scanner scanner, StatTable table) {
         System.out.println("Enter the record as: " + table.columnList());
         System.out.print("> ");
