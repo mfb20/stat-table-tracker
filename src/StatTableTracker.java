@@ -15,15 +15,21 @@ public class StatTableTracker {
 
         int numCategories = askForNumber(scanner, "How many categories do you want to track? ");
         boolean includeNames = askYesNo(scanner, "Include a name column? (y/n): ");
+        String[] categoryNames = askForCategoryNames(scanner, numCategories);
 
-        if (includeNames) {
-            System.out.println("Your table will have " + numCategories + " categories plus a name column.");
+        StatTable table = new StatTable(categoryNames, includeNames);
+
+        if (table.hasNames()) {
+            System.out.println("Columns: Name, " + String.join(", ", table.getCategories()));
         } else {
-            System.out.println("Your table will have " + numCategories + " categories and no name column.");
+            System.out.println("Columns: " + String.join(", ", table.getCategories()));
         }
+
+        scanner.close();
     }
 
     // keeps asking until the user enters a whole number that's 1 or more
+    
     private static int askForNumber(Scanner scanner, String question) {
         while (true) {
             System.out.print(question);
@@ -55,6 +61,26 @@ public class StatTableTracker {
                 return false;
             }
             System.out.println("Please type y or n.");
+        }
+    }
+    // keeps asking until the number of names typed matches numCategories
+    private static String[] askForCategoryNames(Scanner scanner, int numCategories) {
+        while (true) {
+            System.out.print("Enter your " + numCategories + " category names separated by spaces: ");
+            String text = scanner.nextLine().trim();
+
+            // splitting an empty string gives one empty name instead of zero, so catch it first
+            if (text.isEmpty()) {
+                System.out.println("You didn't type any names.");
+                continue;
+            }
+
+            // \\s+ means one or more spaces, so double spaces don't create blank names
+            String[] names = text.split("\\s+");
+            if (names.length == numCategories) {
+                return names;
+            }
+            System.out.println("You typed " + names.length + " names but need " + numCategories + ".");
         }
     }
 }
