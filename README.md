@@ -67,7 +67,7 @@ Bad input never crashes the program. Wrong numbers of values, non-numeric stats,
 
 # Tech Stack
 - Language: Java (JDK 11 or newer)
-- **Libraries: Java standard library only: Scanner, ArrayList, Files and Path (saving and loading)
+- Libraries: Java standard library only: Scanner, ArrayList, Files and Path (saving and loading)
 - Data storage: a plain text file, stats.txt
 - Tools: VS Code, Git and GitHub, javac and java
 
